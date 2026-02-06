@@ -1,0 +1,163 @@
+:root {
+  color-scheme: light;
+  font-family: "Inter", system-ui, sans-serif;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #1e1f24;
+  --muted: #616471;
+  --primary: #274a9d;
+  --danger: #b33630;
+  --warning: #b88a00;
+  --success: #1e7f5a;
+  --border: #e4e7f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  min-height: 100vh;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  padding: 48px clamp(16px, 4vw, 64px);
+}
+
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid var(--border);
+}
+
+.eyebrow {
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  margin: 0 0 8px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+input {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  font-size: 1rem;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.05);
+}
+
+.alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.alert-error {
+  background: #fbeaea;
+  color: var(--danger);
+  border: 1px solid rgba(179, 54, 48, 0.2);
+}
+
+.result {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.value {
+  margin: 6px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.value.blacklisted {
+  color: var(--danger);
+}
+
+.value.suspicious {
+  color: var(--warning);
+}
+
+.value.clean {
+  color: var(--success);
+}
+
+.details ul {
+  padding-left: 20px;
+}
+
+.tips {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.tips ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+code {
+  background: #eff2f9;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
