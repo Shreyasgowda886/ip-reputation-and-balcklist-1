@@ -8,67 +8,70 @@
   </head>
   <body>
     <main class="page">
-      <section class="card">
-        <header>
-          <p class="eyebrow">Security Toolkit</p>
-          <h1>IP Reputation & Blacklist Checker</h1>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Threat Intelligence Console</p>
+          <h1>IP Reputation & VPN Detection</h1>
           <p class="subtitle">
-            Enter an IP address to see its risk score, status, and any blacklist, AbuseIPDB, or VirusTotal
-            signals.
+            Check an IP across local heuristics, AbuseIPDB, VirusTotal, and VPN/proxy detection to
+            understand risk instantly.
           </p>
-        </header>
-
-        <form method="post" class="form">
-          <label class="field">
-            <span>IP address</span>
-            <input
-              type="text"
-              name="ip_address"
-              placeholder="203.0.113.5"
-              value="{{ request.form.get('ip_address', '') }}"
-              required
-            />
-          </label>
-          <button type="submit">Check reputation</button>
-        </form>
-
-        {% if error %}
-        <div class="alert alert-error">
-          <strong>Oops!</strong> {{ error }}
         </div>
-        {% endif %}
+        <div class="hero-card">
+          <form method="post" class="form">
+            <label class="field">
+              <span>IP address</span>
+              <input
+                type="text"
+                name="ip_address"
+                placeholder="203.0.113.5"
+                value="{{ request.form.get('ip_address', '') }}"
+                required
+              />
+            </label>
+            <button type="submit">Run reputation check</button>
+          </form>
 
-        {% if result %}
-        <div class="result">
-          <div class="summary">
-            <div>
-              <p class="label">Status</p>
-              <p class="value {{ result.status | lower }}">{{ result.status }}</p>
-            </div>
-            <div>
-              <p class="label">Risk score</p>
-              <p class="value">{{ result.score }}/100</p>
-            </div>
-            <div>
-              <p class="label">IP address</p>
-              <p class="value">{{ result.ip }}</p>
-            </div>
+          {% if error %}
+          <div class="alert alert-error">
+            <strong>Oops!</strong> {{ error }}
           </div>
-          <div class="details">
-            <h2>Signals</h2>
-            {% if result.reasons %}
-            <ul>
-              {% for reason in result.reasons %}
-              <li>{{ reason }}</li>
-              {% endfor %}
-            </ul>
-            {% else %}
-            <p>No blacklist or special-use signals detected.</p>
-            {% endif %}
+          {% endif %}
+        </div>
+      </section>
+
+      {% if result %}
+      <section class="card result-card">
+        <div class="summary">
+          <div>
+            <p class="label">Status</p>
+            <p class="value {{ result.status | lower }}">{{ result.status }}</p>
           </div>
-          <div class="details provider">
-            <h2>Threat feeds</h2>
-            {% if result.provider_signals %}
+          <div>
+            <p class="label">Risk score</p>
+            <p class="value">{{ result.score }}/100</p>
+          </div>
+          <div>
+            <p class="label">IP address</p>
+            <p class="value">{{ result.ip }}</p>
+          </div>
+        </div>
+        <div class="details">
+          <h2>Signals</h2>
+          {% if result.reasons %}
+          <ul>
+            {% for reason in result.reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p>No blacklist or special-use signals detected.</p>
+          {% endif %}
+        </div>
+        <div class="details provider">
+          <h2>Threat feeds</h2>
+          {% if result.provider_signals %}
+          <div class="provider-grid">
             {% for signal in result.provider_signals %}
             <div class="provider-card">
               <div>
@@ -86,25 +89,25 @@
               </ul>
             </div>
             {% endfor %}
-            {% else %}
-            <p>Add API keys to enable AbuseIPDB and VirusTotal checks.</p>
-            {% endif %}
           </div>
+          {% else %}
+          <p>Add API keys to enable AbuseIPDB, VirusTotal, and IPinfo VPN checks.</p>
+          {% endif %}
         </div>
-        {% endif %}
       </section>
+      {% endif %}
 
       <section class="card tips">
         <h2>How scoring works</h2>
         <p>
-          Scores are derived from local signals plus optional AbuseIPDB and VirusTotal lookups. Set the
-          <code>ABUSEIPDB_API_KEY</code> and <code>VIRUSTOTAL_API_KEY</code> environment variables to
-          enable those feeds.
+          Scores blend local heuristics with optional AbuseIPDB, VirusTotal, and IPinfo VPN lookups.
+          Set <code>ABUSEIPDB_API_KEY</code>, <code>VIRUSTOTAL_API_KEY</code>, and
+          <code>IPINFO_TOKEN</code> to enable external feeds.
         </p>
         <ul>
-          <li><strong>Blacklisted</strong> — IP is in the local blacklist list.</li>
-          <li><strong>Suspicious</strong> — Special-use or non-routable range.</li>
-          <li><strong>Clean</strong> — No known issues detected locally.</li>
+          <li><strong>Blacklisted</strong> — IP is listed by local rules or threat feeds.</li>
+          <li><strong>Suspicious</strong> — Special-use range or VPN/proxy detected.</li>
+          <li><strong>Clean</strong> — No known issues detected locally or via feeds.</li>
         </ul>
       </section>
     </main>

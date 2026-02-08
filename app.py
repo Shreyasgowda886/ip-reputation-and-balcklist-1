@@ -114,6 +114,37 @@ def _virustotal_lookup(ip: str) -> ProviderSignal | None:
     )
 
 
+def _ipinfo_vpn_lookup(ip: str) -> ProviderSignal | None:
+    api_key = os.getenv("IPINFO_TOKEN")
+    if not api_key:
+        return None
+    response = requests.get(
+        f"https://ipinfo.io/{ip}/json",
+        params={"token": api_key},
+        timeout=10,
+    )
+    response.raise_for_status()
+    privacy = response.json().get("privacy", {})
+    vpn = privacy.get("vpn", False)
+    proxy = privacy.get("proxy", False)
+    tor = privacy.get("tor", False)
+    relay = privacy.get("relay", False)
+    hosting = privacy.get("hosting", False)
+    verdict = "VPN/Proxy" if any([vpn, proxy, tor, relay]) else "No VPN"
+    return ProviderSignal(
+        name="IPinfo VPN",
+        verdict=verdict,
+        score=f"vpn={vpn}, proxy={proxy}",
+        details=[
+            f"VPN: {vpn}",
+            f"Proxy: {proxy}",
+            f"Tor: {tor}",
+            f"Relay: {relay}",
+            f"Hosting: {hosting}",
+        ],
+    )
+
+
 def check_ip_reputation(ip: str) -> ReputationResult:
     ip_obj = ipaddress.ip_address(ip)
     reasons = []
@@ -124,19 +155,25 @@ def check_ip_reputation(ip: str) -> ReputationResult:
     reasons.extend(_is_suspicious(ip_obj))
 
     provider_signals = []
-    for lookup in (_abuseipdb_lookup, _virustotal_lookup):
+    for lookup in (_abuseipdb_lookup, _virustotal_lookup, _ipinfo_vpn_lookup):
         signal = lookup(ip)
         if signal:
             provider_signals.append(signal)
 
     provider_flags = any(signal.verdict == "Malicious" for signal in provider_signals)
+    vpn_detected = any(
+        signal.name == "IPinfo VPN" and signal.verdict == "VPN/Proxy"
+        for signal in provider_signals
+    )
+    if vpn_detected:
+        reasons.append("VPN or proxy detected (IPinfo)")
 
     if provider_flags or (reasons and ip in BLACKLIST):
         status = "Blacklisted"
         score = 0
-    elif reasons:
+    elif reasons or vpn_detected:
         status = "Suspicious"
-        score = 35
+        score = 50 if vpn_detected and not reasons else 35
     else:
         status = "Clean"
         score = 85

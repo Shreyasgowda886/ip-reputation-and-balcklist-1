@@ -26,4 +26,5 @@ To enable AbuseIPDB and VirusTotal checks, set environment variables before runn
 ```bash
 export ABUSEIPDB_API_KEY="your-abuseipdb-key"
 export VIRUSTOTAL_API_KEY="your-virustotal-key"
+export IPINFO_TOKEN="your-ipinfo-token"
 ```
